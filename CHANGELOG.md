@@ -8,6 +8,14 @@ engine versions it targets, so this changelog is **dated**, most recent first. E
 in [candor-spec's changelog](https://github.com/tombaldwin/candor-spec/blob/main/CHANGELOG.md); each engine
 keeps its own.
 
+## 2026-11-28 — 0.44.1 family patch (released 2026-11-28 as 0.44.1)
+
+`ENGINE_PIN` moves to 0.44.1, so `candor update` and the Homebrew formula fetch the engines this cut
+published: the rust and swift floor lanes (silences the compiler differentials found on 0.44.0 are now
+charged or disclosed per site) and candor-swift's no-execution fix (a scan runs nothing from the scanned
+tree). The umbrella's own change in this cut is the two compiler shadow differentials,
+`bin/swift-index-diff.py` and `bin/rust-ra-shadow.py`, described in the entries below.
+
 ## 2026-11-28 — rust-ra-shadow R0: the shadow tool no longer lets the scanned tree choose what runs
 
 - Defect (rust-real-typer-design §2.1): `cargo metadata` and ra's cargo load run binaries the TREE names (`.cargo/config.toml`

@@ -16,6 +16,9 @@ charged or disclosed per site) and candor-swift's no-execution fix (a scan runs 
 tree). The umbrella's own change in this cut is the two compiler shadow differentials,
 `bin/swift-index-diff.py` and `bin/rust-ra-shadow.py`, described in the entries below.
 
+- Pins move to the published 0.44.1: `ENGINE_PIN`, the `adopt/` java and agents pins, the VS Code extension (its own version and
+  `candorTsVersion`) and the JetBrains `candorTsVersion` / `candorJavaVersion`.
+
 ## 2026-11-28 — rust-ra-shadow R0: the shadow tool no longer lets the scanned tree choose what runs
 
 - Defect (rust-real-typer-design §2.1): `cargo metadata` and ra's cargo load run binaries the TREE names (`.cargo/config.toml`

@@ -163,6 +163,23 @@ for c in candor-report candor-classify candor-scan candor-query; do
   bump "$c" "candor-rust/crates/$c/Cargo.toml" '(?m)^version = "[0-9]+\.[0-9]+\.[0-9]+"' "version = \"$VER\"" candor-rust
 done
 
+# THE TYPER IS A RUST CRATE THIS LIST KEPT FORGETTING (found cutting 0.44.2). `crates/candor-rust-typer` is
+# OUTSIDE the workspace (`publish = false`, its own Cargo.lock), so neither the loop above nor step 3b's
+# `cargo update --workspace` reaches it. candor-scan's `--typer-oracle` accepts ONLY a hand-off whose writer
+# is exactly `candor-rust-typer <candor-scan's own version>`, so a stale typer version makes every hand-off
+# refused — and candor-rust's tests do not notice, because tests/typer_handoff.rs rewrites the writer field.
+# Its lock is edited by pattern (the crate's own entry only, never a dependency's), since cargo is not
+# asked to resolve anything for it. release-preflight.sh [6b] asserts typer == candor-scan.
+# A tree WITHOUT the typer (an older checkout, a test fixture) has nothing to bump: skip it, say so, and
+# leave release-preflight.sh [6b] to be the loud guard wherever the typer does exist.
+TYDIR="candor-rust/crates/candor-rust-typer"
+if [ -d "$ROOT/$TYDIR" ]; then
+  bump "candor-rust-typer" "candor-rust/crates/candor-rust-typer/Cargo.toml" '(?m)^version = "[0-9]+\.[0-9]+\.[0-9]+"' "version = \"$VER\"" candor-rust
+  bump "candor-rust-typer Cargo.lock" "candor-rust/crates/candor-rust-typer/Cargo.lock" '(name = "candor-rust-typer"\nversion = ")[0-9]+\.[0-9]+\.[0-9]+(")' "\\g<1>$VER\\g<2>" candor-rust
+else
+  same "candor-rust-typer: no $TYDIR in this tree — nothing to bump"
+fi
+
 say "3. rust INTER-CRATE deps (the 0.25 failure: cargo resolves these from crates.io and dies mid-sequence)"
 for f in candor-rust/Cargo.toml candor-rust/crates/candor-classify/Cargo.toml \
          candor-rust/crates/candor-scan/Cargo.toml candor-rust/crates/candor-query/Cargo.toml; do

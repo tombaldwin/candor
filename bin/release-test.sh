@@ -183,6 +183,22 @@ $dep
   mk "candor-rust/crates/$c/src/lib.rs" "pub fn f() {}
 "
 done
+# candor-rust-typer: OUTSIDE the workspace (not in `members`), with its own lock, exactly as in candor-rust.
+# release-stage.sh must move its manifest and its own lock entry (found cutting 0.44.2); no cargo is run on it.
+mk candor-rust/crates/candor-rust-typer/Cargo.toml '[package]
+name = "candor-rust-typer"
+version = "0.25.0"
+edition = "2021"
+publish = false
+'
+mk candor-rust/crates/candor-rust-typer/Cargo.lock '[[package]]
+name = "anyhow"
+version = "0.25.0"
+
+[[package]]
+name = "candor-rust-typer"
+version = "0.25.0"
+'
 mk candor/bin/candor 'UMBRELLA_VERSION="0.25.0"                    # the umbrella'"'"'s OWN version
 ENGINE_PIN="0.25.0"                          # moves AFTER a release exists
 '
@@ -247,6 +263,10 @@ is "umbrella ENGINE_PIN untouched" '0.25.0' "$(sed -n 's/^ENGINE_PIN="\([^"]*\)"
 is "rust crate version" '0.26.0' "$(sed -n 's/^version = "\([^"]*\)"/\1/p' "$FIX/candor-rust/crates/candor-scan/Cargo.toml")"
 hasnt "no inter-crate dep left at the old version" "$FIX/candor-rust/Cargo.toml" '0.25.0'
 hasnt "no crate-level dep left at the old version" "$FIX/candor-rust/crates/candor-scan/Cargo.toml" '0.25.0'
+is "typer manifest follows candor-scan" '0.26.0' "$(sed -n 's/^version = "\([^"]*\)"/\1/p' "$FIX/candor-rust/crates/candor-rust-typer/Cargo.toml")"
+is "typer lock: its own entry moved" '0.26.0' "$(grep -A1 '^name = "candor-rust-typer"' "$FIX/candor-rust/crates/candor-rust-typer/Cargo.lock" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')"
+# …and a DEPENDENCY entry in that lock that shares the version string must not move (the anchor's whole point).
+is "typer lock: a dependency entry untouched" '0.25.0' "$(grep -A1 '^name = "anyhow"' "$FIX/candor-rust/crates/candor-rust-typer/Cargo.lock" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')"
 
 # DEFECT 2 (0.26): the rung marker was captured and discarded.
 has "released heading keeps the rung marker" "$FIX/candor-rust/CHANGELOG.md" '## [0.26.0] — '

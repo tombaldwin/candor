@@ -663,6 +663,35 @@ elif [ -n "$WANT_VER" ]; then
   [ "$bad_dep" = 0 ] && ok "every candor→candor dependency requires $WANT_VER"
 fi
 
+# ── [6b] candor-rust-typer MUST CARRY candor-scan's VERSION ────────────────────────────────────────
+# `--typer-oracle` accepts only a hand-off whose writer is exactly `candor-rust-typer <candor-scan's own
+# version>`. The typer is outside the workspace (own Cargo.toml version and own Cargo.lock entry), so
+# release-stage.sh's workspace bump missed it at 0.44.2 and every hand-off would have been refused; the
+# tests did not catch it because tests/typer_handoff.rs rewrites the writer field. Nothing else compares
+# the two, so this does — all three sites (typer manifest, typer lock entry, candor-scan manifest).
+echo "[6b] candor-rust-typer's version (manifest and lock) equals candor-scan's"
+if ! rs_in_set candor-rust; then
+  oos "candor-rust is not in this cut — the typer and candor-scan both stay at the version they last shipped"
+else
+  _TY="$ROOT/candor-rust/crates/candor-rust-typer"
+  if [ ! -f "$_TY/Cargo.toml" ]; then
+    oos "no candor-rust/crates/candor-rust-typer in this tree — nothing to compare"
+  else
+    _vre='[0-9]+\.[0-9]+\.[0-9]+'
+    _scanv="$(pin_version "$ROOT/candor-rust/crates/candor-scan/Cargo.toml" '^version = "[0-9]+\.[0-9]+\.[0-9]+"')"
+    _tyv="$(pin_version "$_TY/Cargo.toml" '^version = "[0-9]+\.[0-9]+\.[0-9]+"')"
+    # the lock entry: the line after `name = "candor-rust-typer"` (the [[bin]] name in Cargo.toml is not in the lock)
+    _tylock="$(awk '/^name = "candor-rust-typer"$/{getline l; print l; exit}' "$_TY/Cargo.lock" 2>/dev/null | grep -oE "$_vre")"
+    if [ -z "$_scanv" ] || [ -z "$_tyv" ] || [ -z "$_tylock" ]; then
+      bad "cannot read all three versions (candor-scan='${_scanv:-?}', typer manifest='${_tyv:-?}', typer lock='${_tylock:-?}') — refusing to call them equal"
+    elif [ "$_tyv" != "$_scanv" ] || [ "$_tylock" != "$_scanv" ]; then
+      bad "candor-rust-typer is out of step with candor-scan $_scanv (typer manifest $_tyv, typer Cargo.lock $_tylock) — --typer-oracle refuses every hand-off whose writer is not 'candor-rust-typer $_scanv'; run release-stage.sh or bump both by hand"
+    else
+      ok "candor-rust-typer manifest and lock are at candor-scan's version ($_scanv)"
+    fi
+  fi
+fi
+
 # ── [7] JAVA'S GRADLE VERSION ──────────────────────────────────────────────────────────────────────
 # This used to be skipped with the note "java engine: generated at build time (git hash) — not a
 # hand-maintained constant". The `--version` STRING is generated; `build.gradle.kts`'s `version` is NOT,

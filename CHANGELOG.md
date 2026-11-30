@@ -8,6 +8,13 @@ engine versions it targets, so this changelog is **dated**, most recent first. E
 in [candor-spec's changelog](https://github.com/tombaldwin/candor-spec/blob/main/CHANGELOG.md); each engine
 keeps its own.
 
+## 2026-11-30 — 0.44.2 family patch (released 2026-11-30 as 0.44.2)
+
+`ENGINE_PIN` moves to 0.44.2, so `candor update` and the Homebrew formula fetch the engines this cut
+published: candor-rust's R2121 fix (a consumer chaining an incomplete producer report keeps the
+`Unknown` hedges it has over a complete one) and candor-swift's R2094 fix (the floor hedge no longer
+depends on hash order). No change to the umbrella's own surface beyond the pins.
+
 ## 2026-11-28 — 0.44.1 family patch (released 2026-11-28 as 0.44.1)
 
 `ENGINE_PIN` moves to 0.44.1, so `candor update` and the Homebrew formula fetch the engines this cut

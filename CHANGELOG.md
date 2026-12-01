@@ -8,6 +8,18 @@ engine versions it targets, so this changelog is **dated**, most recent first. E
 in [candor-spec's changelog](https://github.com/tombaldwin/candor-spec/blob/main/CHANGELOG.md); each engine
 keeps its own.
 
+## 2026-12-01 — 0.44.3 family patch (released 2026-12-01 as 0.44.3)
+
+`ENGINE_PIN` moves to 0.44.3, so `candor update` and the Homebrew formula fetch the engines this cut
+published: candor-rust's hedge lanes, which add `Unknown` where the scanner could not read a module or
+where a glob import inside a function body may supply a name it resolved elsewhere. The other engines
+are version-only.
+
+- Release tooling: `release-stage.sh` now bumps `crates/candor-rust-typer` (its Cargo.toml and its own
+  Cargo.lock entry), and `release-preflight.sh` [6b] fails when the typer, its lock entry and candor-scan
+  disagree on the version. `--typer-oracle` refuses any hand-off whose writer is not candor-scan's exact
+  version, and 0.44.2 needed the typer bumped by hand.
+
 ## 2026-11-30 — 0.44.2 family patch (released 2026-11-30 as 0.44.2)
 
 `ENGINE_PIN` moves to 0.44.2, so `candor update` and the Homebrew formula fetch the engines this cut

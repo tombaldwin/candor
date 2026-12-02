@@ -19,6 +19,8 @@ are version-only.
   Cargo.lock entry), and `release-preflight.sh` [6b] fails when the typer, its lock entry and candor-scan
   disagree on the version. `--typer-oracle` refuses any hand-off whose writer is not candor-scan's exact
   version, and 0.44.2 needed the typer bumped by hand.
+- Pins move to the published 0.44.3: `ENGINE_PIN`, the `adopt/` java and agents pins, the VS Code extension (its own version and
+  `candorTsVersion`) and the JetBrains `candorTsVersion` / `candorJavaVersion`.
 
 ## 2026-11-30 — 0.44.2 family patch (released 2026-11-30 as 0.44.2)
 
